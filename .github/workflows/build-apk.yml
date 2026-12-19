@@ -26,9 +26,20 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Build Debug APK
+      - name: Unzip & Build Debug APK
         run: |
-          PROJECT_DIR=$(dirname "$(find . -maxdepth 3 -name 'settings.gradle.kts' | head -n 1)")
+          if [ -z "$(find . -maxdepth 3 -name 'settings.gradle.kts' | head -n 1)" ]; then
+            ZIP_FILE=$(find . -maxdepth 2 -name '*.zip' | head -n 1)
+            if [ -n "$ZIP_FILE" ]; then
+              echo "Unzipping $ZIP_FILE..."
+              unzip -o "$ZIP_FILE" -d extracted_project
+            else
+              echo "Error: Na to settings.gradle.kts mili aur na hi koi .zip file!"
+              ls -la
+              exit 1
+            fi
+          fi
+          PROJECT_DIR=$(dirname "$(find . -maxdepth 4 -name 'settings.gradle.kts' | head -n 1)")
           echo "Found Android project in: $PROJECT_DIR"
           cd "$PROJECT_DIR"
           gradle assembleDebug --stacktrace
